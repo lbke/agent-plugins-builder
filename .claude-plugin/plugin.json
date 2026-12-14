@@ -1,0 +1,24 @@
+{
+  "name": "agent-plugins-builder",
+  "author": {
+    "name": "LBKE",
+    "url": "https://www.lbke.fr"
+  },
+  "homepage": "https://github.com/lbke/agent-plugins-builder",
+  "license": "MIT",
+  "repository": "https://github.com/lbke/agent-plugins-builder",
+  "keywords": [
+    "agent plugins",
+    "agent skills",
+    "claude plugin",
+    "chatgpt plugin",
+    "marketplace"
+  ],
+  "version": "0.1.0",
+  "description": "Design, build and publish multi-plugin marketplaces that work in Claude, Claude Code, ChatGPT/Codex, GitHub Copilot and other Agent Plugins clients, from one source of truth.",
+  "displayName": "Agent Plugins Builder",
+  "supportUrl": "https://github.com/lbke/agent-plugins-builder/issues",
+  "privacyPolicyUrl": "https://www.lbke.fr/cgv",
+  "termsOfServiceUrl": "https://www.lbke.fr/cgv",
+  "icon": "./.claude-plugin/icon.png"
+}
