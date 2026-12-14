@@ -1,0 +1,89 @@
+# Plugin marketplace commands (scaffolded by agent-plugins-builder: https://github.com/lbke/agent-plugins-builder).
+# Keep recipes to one or two command lines; put any logic in scripts/.
+# Doc: https://just.systems/man/en/
+
+scripts := "scripts"
+schema := "schemas/agent-plugin-with-extensions.schema.json"
+plugins := "plugins"
+
+# List the available commands.
+default:
+    @just --list
+
+# *** AUTHORING
+
+# Generate the Claude manifests, icons and .mcp.json from plugin.json / mcp.json, then both marketplaces.
+sync-claude:
+    python3 {{scripts}}/sync_claude_plugin.py --plugin-path {{plugins}}
+    python3 {{scripts}}/update_marketplaces.py --plugins-dir {{plugins}}
+
+# Offline checks: generated files up to date, OpenAI listing fields, marketplace names, skill mentions.
+validate:
+    python3 {{scripts}}/sync_claude_plugin.py --plugin-path {{plugins}} --check
+    python3 {{scripts}}/validate_agent_plugin_extensions.py --plugin-path {{plugins}} --schema {{schema}}
+    python3 {{scripts}}/validate_marketplace_names.py
+    python3 {{scripts}}/skills_graph.py --plugin-path {{plugins}} --no-png --strict
+
+# Draw one PNG graph of the references between skills per plugin (requires Graphviz).
+skills-graph output_dir='dist':
+    python3 {{scripts}}/skills_graph.py --plugin-path {{plugins}} --output-dir "{{output_dir}}"
+
+# Split a Markdown presentation into numbered slides (e.g. data/my-slides.md).
+split-slides file:
+    python3 {{scripts}}/split_slides.py "{{file}}"
+
+# Run the trigger evals of a plugin with Claude (`claude plugin eval`), with and without the plugin.
+eval plugin runs='2':
+    cd {{plugins}}/{{plugin}} && claude plugin eval . --trust-plugin --ablation with-without --no-publish --runs {{runs}}
+
+# Install: uv tool install git+https://github.com/NVIDIA/skillspector.git
+# Security audit with NVIDIA SkillSpector (uses OPENAI_API_KEY: not free).
+audit-security:
+    uv run skillspector scan ./{{plugins}}
+
+# *** CLAUDE
+
+# Validate the marketplace and every plugin with the Claude Code CLI.
+validate-claude:
+    claude plugin validate .
+    for plugin_dir in {{plugins}}/*/; do claude plugin validate "$plugin_dir" || exit 1; done
+
+# Load one plugin in a Claude Code session.
+launch-claude plugin:
+    claude --plugin-dir "{{plugins}}/{{plugin}}"
+
+# Regenerate the Git-tracked .dist-claude-tracked/ folder (Claude directory file types only). Commit the result.
+update-claude-tracked: sync-claude
+    python3 {{scripts}}/export_claude_plugin.py --plugin-path {{plugins}} --output-dir .dist-claude-tracked
+
+# Push each committed .dist-claude-tracked/<plugin>/ to its own claude/<plugin> branch, to submit to the Claude directory.
+publish-claude-branch remote='origin':
+    python3 {{scripts}}/publish_claude_branches.py --remote "{{remote}}"
+
+# *** RELEASE
+
+# Build dist/<plugin>.zip (Agent Plugins) and dist/<plugin>-claude.zip (Claude file types only) for every plugin.
+zip:
+    for plugin_dir in {{plugins}}/*/; do plugin_name=$(basename "$plugin_dir"); python3 {{scripts}}/package_plugin.py --plugin-path "$plugin_dir" --output "dist/$plugin_name.zip" && python3 {{scripts}}/package_plugin.py --plugin-path "$plugin_dir" --output "dist/$plugin_name-claude.zip" --claude || exit 1; done
+
+# Bump every plugin to the same version (major, minor or patch), refresh .dist-claude-tracked/, commit, tag and push (triggers the release workflow).
+bump-version part='patch':
+    new_version=$(python3 {{scripts}}/bump_version.py --plugin-path {{plugins}} --part "{{part}}") && python3 {{scripts}}/export_claude_plugin.py --plugin-path {{plugins}} --output-dir .dist-claude-tracked && git add .dist-claude-tracked && git commit -am "Bump version to $new_version" && git tag -a "v$new_version" -m "Release v$new_version" && git push --follow-tags
+
+# *** MCP SERVERS (optional: one FastMCP project per plugin in mcp-servers/<plugin>/)
+
+# Run the tests of every MCP server.
+mcp-test:
+    for server_dir in mcp-servers/*/; do [ -f "$server_dir/pyproject.toml" ] || continue; echo "== $server_dir"; (cd "$server_dir" && uv run pytest -q) || exit 1; done
+
+# Start an MCP server locally on http://localhost:8000/mcp
+mcp-dev server:
+    cd "mcp-servers/{{server}}" && uv run uvicorn app:app --reload --port 8000
+
+# Open the MCP Inspector against the local server (run `just mcp-dev` first).
+mcp-inspect:
+    npx @modelcontextprotocol/inspector --transport http --server-url http://localhost:8000/mcp
+
+# Deploy an MCP server to its own Vercel project (run `vercel link` once in its folder).
+mcp-deploy server:
+    cd "mcp-servers/{{server}}" && vercel deploy --prod

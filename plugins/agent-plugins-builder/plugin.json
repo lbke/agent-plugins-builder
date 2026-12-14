@@ -1,0 +1,44 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "agent-plugins-builder",
+  "version": "0.1.0",
+  "description": "Design, build and publish multi-plugin marketplaces that work in Claude, Claude Code, ChatGPT/Codex, GitHub Copilot and other Agent Plugins clients, from one source of truth.",
+  "author": {
+    "name": "LBKE",
+    "url": "https://www.lbke.fr"
+  },
+  "homepage": "https://github.com/lbke/agent-plugins-builder",
+  "repository": "https://github.com/lbke/agent-plugins-builder",
+  "license": "MIT",
+  "keywords": [
+    "agent plugins",
+    "agent skills",
+    "claude plugin",
+    "chatgpt plugin",
+    "marketplace"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Agent Plugins Builder",
+        "shortDescription": "Build multi-platform plugins",
+        "longDescription": "Scaffold a Git repository that hosts several AI plugins and publishes them to Claude, Claude Code, ChatGPT/Codex, GitHub Copilot, VS Code and other Agent Plugins clients. Write focused skills, connect an MCP server, set up evals, then validate, package and submit each plugin to the right directory.",
+        "developerName": "LBKE",
+        "category": "Developer Tools",
+        "websiteURL": "https://github.com/lbke/agent-plugins-builder",
+        "supportURL": "https://github.com/lbke/agent-plugins-builder/issues",
+        "privacyPolicyURL": "https://www.lbke.fr/cgv",
+        "termsOfServiceURL": "https://www.lbke.fr/cgv",
+        "defaultPrompt": [
+          "Create a new plugin marketplace repository for Claude and ChatGPT.",
+          "Add a new plugin to my marketplace.",
+          "Publish my plugin to the Claude directory."
+        ],
+        "logo": "./assets/builder_512.png",
+        "brandColor": "#222d8f",
+        "brandColorDark": "#ffffff"
+      },
+      "onboardingSkill": "./skills/get-started-with-agent-plugins/SKILL.md"
+    }
+  }
+}

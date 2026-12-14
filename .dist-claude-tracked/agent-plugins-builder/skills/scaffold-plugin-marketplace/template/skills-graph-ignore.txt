@@ -1,0 +1,2 @@
+# Kebab-case names mentioned in skills that are not skills (tools, packages, products...).
+# One name per line. Used by scripts/skills_graph.py.

@@ -1,0 +1,14 @@
+{
+  "name": "lbke-ai-tools",
+  "description": "AI tools and plugins by LBKE.",
+  "owner": {
+    "name": "LBKE"
+  },
+  "plugins": [
+    {
+      "name": "agent-plugins-builder",
+      "source": "./plugins/agent-plugins-builder",
+      "description": "Design, build and publish multi-plugin marketplaces that work in Claude, Claude Code, ChatGPT/Codex, GitHub Copilot and other Agent Plugins clients, from one source of truth."
+    }
+  ]
+}

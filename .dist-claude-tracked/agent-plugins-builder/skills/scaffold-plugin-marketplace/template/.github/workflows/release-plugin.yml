@@ -1,0 +1,30 @@
+name: Release plugin archives
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  package-and-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Create plugin archives
+        run: |
+          for plugin_dir in plugins/*/; do
+            plugin_name=$(basename "$plugin_dir")
+            python3 scripts/package_plugin.py --plugin-path "$plugin_dir" --output "dist/$plugin_name.zip"
+            python3 scripts/package_plugin.py --plugin-path "$plugin_dir" --output "dist/$plugin_name-claude.zip" --claude
+          done
+
+      - name: Publish GitHub release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
