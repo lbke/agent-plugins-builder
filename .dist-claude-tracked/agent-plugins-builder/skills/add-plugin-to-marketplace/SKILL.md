@@ -30,7 +30,9 @@ Only if the plugin calls an MCP server (see `connect-mcp-server`). Write the Age
 
 ## 4. README
 
-Write `plugins/<plugin-name>/README.md`: what the plugin does, its entry-point skill, what data it sends or stores. The Claude directory reads it when the plugin is published from its own branch.
+Write `plugins/<plugin-name>/README.md`: what the plugin does, its entry-point skill, install command, and a "Data" section. The Claude directory reads it when the plugin is published from its own branch.
+
+The "Data" section must match `mcp.json`. Skills-only plugin: it sends nothing beyond the conversation with the assistant. With an MCP server: give its URL and host, what its tools receive, what is stored (including hosting logs), and a link to the privacy policy. Never write "no connector" or "no data leaves the machine" next to a remote server: the Claude directory rejects that listing (see `publish-to-claude`).
 
 ## 5. Skills
 

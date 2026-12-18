@@ -42,7 +42,10 @@ Before installing skills from a Git repository, you can audit them with [SkillSp
 
 ## Data
 
-<What data the plugins send or store, if any. Skills-only plugins without MCP server send nothing beyond the conversation with the assistant.>
+<What data each plugin sends or stores. Keep it in sync with every `mcp.json`, and with each `plugins/<plugin>/README.md` and the privacy policy.
+- Skills-only plugin: no connector, nothing sent beyond the conversation with the assistant.
+- Plugin with an MCP server: name the server URL and host, what its tools receive, what is stored (hosting logs included), and link the privacy policy.
+Never claim "local-only" or "no data sent" for a plugin with a remote MCP server: the Claude directory rejects the listing.>
 
 ## Development
 

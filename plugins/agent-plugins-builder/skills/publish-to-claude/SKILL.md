@@ -1,6 +1,6 @@
 ---
 name: publish-to-claude
-description: Publish plugins to Claude Code (Git marketplace) and to the Claude plugin directory for claude.ai and the desktop apps, working around the directory's file-type restrictions with a generated Git-tracked folder and one claude/<plugin> branch per plugin. Use when the user submits or updates a plugin in the Claude directory, gets "LOCAL_CODE_FILE_TYPE" or "Directory policy refused this version", or wants Claude users to install a marketplace.
+description: Publish plugins to Claude Code (Git marketplace) and to the Claude plugin directory for claude.ai and the desktop apps, working around the directory's file-type restrictions with a generated Git-tracked folder and one claude/<plugin> branch per plugin. Use when the user submits or updates a plugin in the Claude directory, gets "LOCAL_CODE_FILE_TYPE", "Directory policy refused this version", "Listing says local-only, the plugin sends data" or "DP_TAG_BOUNCE", or wants Claude users to install a marketplace.
 ---
 
 # Publish to Claude
@@ -46,6 +46,17 @@ Do this after every version bump, otherwise the directory publishes a stale vers
 Skills whose helper scripts are stripped must remain usable without them.
 
 Add a `README.md` in each plugin folder (`plugins/<plugin>/README.md`): on a `claude/<plugin>` branch the plugin folder is the repository root, and the directory reads the README from there. `claude plugin validate plugins/<plugin>` tells which README it picked.
+
+### The listing must disclose every data flow
+
+The directory compares the listing (submission form text, READMEs, privacy statements) with what the plugin actually sends, including its own content scan of the plugin. If the listing says the plugin works locally, has no connector, or that "no data leaves the machine" while the plugin ships a `.mcp.json` pointing to a remote server, the submission bounces with "Listing says local-only, the plugin sends data" (`DP_TAG_BOUNCE`).
+
+This usually happens when an MCP server is added to a plugin that started as skills-only and the README "Data" section is never updated. Fix one of two ways:
+
+- **Narrow the claim**: say the skills need no connector, then name each remote server (URL, host), what its tools receive, whether anything is stored, and hosting logs. Link the privacy policy. Do it in the root README, in `plugins/<plugin>/README.md` (the one the directory reads on `claude/<plugin>`), in the submission form and in the privacy policy page.
+- **Remove the sender** from the Claude build, so the local-only claim becomes true.
+
+Re-check every "Data" statement whenever `mcp.json` changes, before `just update-claude-tracked`.
 
 ### Direct install without the directory
 

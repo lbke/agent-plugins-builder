@@ -38,6 +38,7 @@ For platform-specific knowledge (publishing to Claude or ChatGPT, MCP servers, e
 ## Platform rules (summary)
 
 - **Claude directory**: from non-Verified organizations it only accepts Markdown, text, JSON, YAML and PNG/JPEG/GIF/WebP/ICO files (no `.py`, `.svg`, build files, `AGENTS.md`/`CLAUDE.md`). It is fed from a Git branch: `just update-claude-tracked`, commit, then `just publish-claude-branch` pushes `claude/<plugin>` branches to submit. Never commit on `claude/*` branches.
+- **Claude directory listing**: the "Data" sections (root README, `plugins/<plugin>/README.md`, submission form, privacy policy) must name every remote server in `mcp.json`. A "local-only" or "no data sent" claim next to an MCP server is rejected (`DP_TAG_BOUNCE`). Re-check them whenever `mcp.json` changes.
 - **Claude Code** reads `.claude-plugin/plugin.json`, `.mcp.json` and `.claude-plugin/marketplace.json`, which points to `plugins/` (full plugin, scripts included).
 - **OpenAI**: plugin names use only letters, digits, `_` and `-` (no dots). The OpenAI directory refuses skills-only plugins: an MCP server is required.
 - **GitHub Copilot** reuses `.claude-plugin/marketplace.json`.

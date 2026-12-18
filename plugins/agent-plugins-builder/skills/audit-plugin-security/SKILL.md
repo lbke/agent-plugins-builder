@@ -23,6 +23,6 @@ It calls an LLM with `OPENAI_API_KEY`: it is **not free**. Tell the user before 
 - **Remote content**: skills that download files (templates, scripts) pin a tag or commit, and tell the user what is downloaded.
 - **MCP server**: tool annotations are accurate (`read_only_hint`, `destructive_hint`, `open_world_hint`), inputs are validated, no data retention beyond what the README states, secrets in the hosting provider's environment variables, never in the repository.
 - **Repository**: `.env*` ignored, no keys in Git history, generated folders reproducible from sources.
-- **README "Data" section**: states what the plugin sends and stores.
+- **README "Data" section** (root and `plugins/<plugin>/README.md`): states what the plugin sends and stores, names every server in `mcp.json`, and claims nothing "local-only" that a remote server contradicts.
 
 Report findings with file paths and a suggested fix; do not change third-party code without the user's approval.
