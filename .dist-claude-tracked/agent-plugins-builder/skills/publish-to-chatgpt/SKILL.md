@@ -25,9 +25,17 @@ description: Prepare and submit a plugin to ChatGPT and the OpenAI plugin direct
 
 See [an annotated review block](references/openai-review-example.md).
 
+## Test cases that pass on camera
+
+The reviewer (and the demo video) plays each test case in ChatGPT: a positive case that does not call its `tools_triggered` tool, or a negative case that calls a tool, ruins the take. Design them as soon as the MCP server exists, not at submission time:
+
+- Pick each positive prompt so that its tool is the obvious choice; negatives are outside the plugin's domain (details in the annotated block).
+- `just validate` checks the limits (5 positive, 3 negative) and that each `tools_triggered` exists in `mcp-servers/<plugin>/`.
+- `just eval-openai <plugin>` replays the cases against the real MCP server with mid-range and cheap OpenAI models through OpenRouter (`OPENROUTER_API_KEY`, a few cents, tell the user before running it). Every run must pass; otherwise improve the tool descriptions (see `connect-mcp-server`) or the prompts, and rerun. See `setup-plugin-evals`.
+
 ## Demo video
 
-Record the plugin in the ChatGPT desktop app, playing every positive and negative test case, with tool calls expanded. One raw take is enough: no editing, titles or subtitles are required as far as we know (check the submission doc). Host it on any public static host, e.g. a Cloudflare Worker with static assets (25 MiB max per file, checked 2026-12) or, for larger files, a Cloudflare R2 public bucket. Either keeps large files out of Git and out of the MCP server bundle. Domain does not need to be the company's. A semi-automated recording design is in [demo-video.md](references/demo-video.md).
+Only once `just eval-openai <plugin>` passes, record the plugin in the ChatGPT desktop app, playing every positive and negative test case, with tool calls expanded. One raw take is enough: no editing, titles or subtitles are required as far as we know (check the submission doc). Host it on any public static host, e.g. a Cloudflare Worker with static assets (25 MiB max per file, checked 2026-12) or, for larger files, a Cloudflare R2 public bucket. Either keeps large files out of Git and out of the MCP server bundle. Domain does not need to be the company's. A semi-automated recording design is in [demo-video.md](references/demo-video.md).
 
 ## Submit
 
@@ -35,4 +43,4 @@ Record the plugin in the ChatGPT desktop app, playing every positive and negativ
 2. Upload on https://platform.openai.com/plugins ("upload" button).
 3. Follow https://developers.openai.com/plugins/deploy/submission and the guidelines https://developers.openai.com/plugins/plugin-guidelines.
 
-Redo the video whenever test cases or server tools change.
+Redo the video whenever test cases or server tools change (rerun `just eval-openai <plugin>` first).

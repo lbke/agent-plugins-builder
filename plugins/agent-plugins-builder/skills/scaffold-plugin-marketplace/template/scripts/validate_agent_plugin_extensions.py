@@ -3,9 +3,11 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
-"""Validate the `extensions.com.openai.interface` block of every Agent Plugins manifest
+"""Validate the `extensions.com.openai` interface and review blocks of every Agent Plugins manifest
 against schemas/agent-plugin-with-extensions.schema.json (OpenAI listing constraints:
-lengths, category enum, HTTPS URLs...).
+lengths, category enum, HTTPS URLs, at most 5 positive and 3 negative test cases...).
+Also checks that each `tools_triggered` is a tool name found in `mcp-servers/<plugin>/`
+(static check; `eval_openai_tools.py` checks the real behaviour).
 
 Part of the agent-plugins-builder template (https://github.com/lbke/agent-plugins-builder).
 Self-contained: stdlib only.
@@ -53,6 +55,30 @@ def get_interface_from_plugin(plugin_data: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(interface, dict):
         return {}
     return interface
+
+
+def get_review_from_plugin(plugin_data: dict[str, Any]) -> dict[str, Any]:
+    review = ((plugin_data.get("extensions") or {}).get("com.openai") or {}).get("review") or {}
+    return review if isinstance(review, dict) else {}
+
+
+def validate_test_cases(review: dict[str, Any], plugin_dir: Path) -> list[str]:
+    """Positive cases need tools_triggered; when the plugin has an MCP server folder, the name must appear in it."""
+    errors: list[str] = []
+    server_dir = plugin_dir.parent.parent / "mcp-servers" / plugin_dir.name
+    sources = ""
+    if server_dir.is_dir():
+        sources = "\n".join(
+            path.read_text(encoding="utf-8", errors="ignore") for path in server_dir.rglob("*")
+            if path.is_file() and path.suffix in {".py", ".ts", ".js", ".json"}
+            and not any(part.startswith(".") or part in {"node_modules", "__pycache__"} for part in path.parts))
+    for idx, case in enumerate((review.get("test_cases") or {}).get("positive") or []):
+        tool = case.get("tools_triggered") if isinstance(case, dict) else None
+        if not tool:
+            errors.append(f"$.review.test_cases.positive[{idx}].tools_triggered is required")
+        elif sources and f'"{tool}"' not in sources and f"'{tool}'" not in sources:
+            errors.append(f"$.review.test_cases.positive[{idx}].tools_triggered '{tool}' not found in {server_dir}")
+    return errors
 
 
 def validate_string_constraints(value: Any, schema: dict[str, Any], path: str) -> list[str]:
@@ -158,21 +184,26 @@ def main() -> int:
 
     schema = load_json(schema_path)
     interface_schema = schema.get("$defs", {}).get("interface", schema)
+    review_schema = schema.get("$defs", {}).get("review")
     failures: list[str] = []
 
     for plugin_dir in plugin_dirs:
         plugin_data = load_json(plugin_dir / "plugin.json")
         interface_data = get_interface_from_plugin(plugin_data)
         errors = validate_schema(interface_data, interface_schema)
+        review_data = get_review_from_plugin(plugin_data)
+        if review_schema:
+            errors.extend(validate_schema(review_data, review_schema, "$.review"))
+        errors.extend(validate_test_cases(review_data, plugin_dir))
         if errors:
             failures.append(f"{plugin_dir.name}:")
             for item in errors:
                 failures.append(f"  - {item}")
             continue
-        print(f"OpenAI interface validation passed for {plugin_dir.name}.")
+        print(f"OpenAI interface and review validation passed for {plugin_dir.name}.")
 
     if failures:
-        print("OpenAI interface validation failed:")
+        print("OpenAI interface and review validation failed:")
         for item in failures:
             print(item)
         return 1

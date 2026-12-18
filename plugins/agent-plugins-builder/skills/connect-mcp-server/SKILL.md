@@ -35,7 +35,17 @@ Why: the OpenAI directory refuses skills-only plugins, and tools let a plugin co
 ```
 
 6. `just sync-claude` (generates `.mcp.json` with `"type": "http"`), `just validate`.
-7. For OpenAI: the `tools_triggered` of each positive test case in `plugin.json` (`extensions.com.openai.review.test_cases`) must equal a tool name of `server.py`. Put the value provided by OpenAI in `public/.well-known/openai-apps-challenge` (see `publish-to-chatgpt`).
+7. For OpenAI: the `tools_triggered` of each positive test case in `plugin.json` (`extensions.com.openai.review.test_cases`) must equal a tool name of `server.py` (`just validate` checks it). Put the value provided by OpenAI in `public/.well-known/openai-apps-challenge` (see `publish-to-chatgpt`).
+8. Check that models actually pick the expected tools: `just mcp-dev <plugin>` then `just eval-openai <plugin> --url http://localhost:8000/mcp` (see `setup-plugin-evals`). Tool descriptions drive the choice: write them for tool selection, see below.
+
+## Tool descriptions drive tool selection
+
+Measured on mid-range OpenAI models (2026-12): with several tools, models fall back on the most generic one (usually a full-text search) and ignore specialised tools whose description only says *what* they do.
+
+- Start each description with **when** to call it, in the user's words: "Call when the user describes a project and asks for a verdict", "Call when the user asks what a notion means", "Prefer it to the search to get a complete list of...".
+- Never discourage the call ("only call after having analysed...", "ask questions first"): models then answer by themselves and never call the tool. Say instead what to do when information is missing ("estimate each level from the description; ask only if nothing is said").
+- A tool with many required parameters is called less: tell the model it fills them itself from the conversation.
+- Keep one generic search tool, but make each specialised tool win on the requests it is built for.
 
 ## Common mistakes
 

@@ -15,6 +15,7 @@ mcp-servers/<plugin>/
 ```
 
 - Tool names identical to `tools_triggered` in the plugin's review test cases.
+- Tool descriptions start with when to call the tool (see "Tool descriptions drive tool selection" in the skill).
 - Every tool declares `read_only_hint`, `destructive_hint`, `open_world_hint`.
 - Typed inputs and outputs with Pydantic: FastMCP derives `inputSchema`, `outputSchema` and `structuredContent`.
 - Stateless HTTP (`stateless_http=True`, `json_response=True`): each serverless invocation is independent.

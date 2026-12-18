@@ -36,6 +36,10 @@ split-slides file:
 eval plugin runs='2':
     cd {{plugins}}/{{plugin}} && claude plugin eval . --trust-plugin --ablation with-without --no-publish --runs {{runs}}
 
+# Replay the OpenAI review test cases against the MCP server with OpenAI models (OPENROUTER_API_KEY, a few cents; --url http://localhost:8000/mcp for `just mcp-dev`).
+eval-openai plugin *args:
+    python3 {{scripts}}/eval_openai_tools.py --plugin-path "{{plugins}}/{{plugin}}" {{args}}
+
 # Install: uv tool install git+https://github.com/NVIDIA/skillspector.git
 # Security audit with NVIDIA SkillSpector (uses OPENAI_API_KEY: not free).
 audit-security:

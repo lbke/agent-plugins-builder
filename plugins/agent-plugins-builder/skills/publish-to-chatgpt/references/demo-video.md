@@ -18,7 +18,7 @@ ChatGPT desktop does not exist on Linux: record on Windows (or macOS, adapting t
    - Larger than 25 MiB: a Cloudflare R2 public bucket, `wrangler r2 object put <bucket>/<plugin>/demo.mp4 --file dist/demo/<plugin>/demo.mp4 --remote`, served from the bucket's `r2.dev` URL or a custom domain.
 4. Optional proof: a FastMCP middleware logs one JSON line per tool call (name, timestamp, no arguments) to check each positive case called its tool before submitting.
 
-Watch the full video before uploading; redo the take if a positive case did not call its tool or a negative case did.
+Before recording, run `just eval-openai <plugin>`: it replays the same cases with OpenAI models and catches most failures for a few cents. Watch the full video before uploading; redo the take if a positive case did not call its tool or a negative case did.
 
 ## References
 

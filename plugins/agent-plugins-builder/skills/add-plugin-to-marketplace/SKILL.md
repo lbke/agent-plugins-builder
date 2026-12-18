@@ -28,6 +28,8 @@ Start from [the annotated example](references/plugin-json-example.md). Rules:
 
 Only if the plugin calls an MCP server (see `connect-mcp-server`). Write the Agent Plugins format (`"type": "streamable-http"`, OpenAI `extensions` allowed); the sync derives Claude's `.mcp.json` (`"type": "http"`, extensions removed).
 
+With an MCP server, write the OpenAI review test cases now, with the tools, not at submission time: they are the contract the ChatGPT review and demo video will check. In `extensions.com.openai.review.test_cases`, 5 positive cases (each `tools_triggered` = the tool a model picks on its own) and up to 3 negative cases outside the domain (see `publish-to-chatgpt`). Then set up `just eval-openai <plugin-name>` (see `setup-plugin-evals`).
+
 ## 4. README
 
 Write `plugins/<plugin-name>/README.md`: what the plugin does, its entry-point skill, install command, and a "Data" section. The Claude directory reads it when the plugin is published from its own branch.
@@ -45,6 +47,7 @@ just sync-claude      # .claude-plugin/plugin.json, icon, .mcp.json, both market
 just validate
 just validate-claude  # if the Claude CLI is installed
 just launch-claude <plugin-name>   # try it in Claude Code
+just eval-openai <plugin-name>     # with an MCP server: OpenAI models call the expected tools (OPENROUTER_API_KEY, a few cents)
 ```
 
 Then add the plugin to the README table and its install commands.
