@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "agent-plugins-builder",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Design, build and publish multi-plugin marketplaces that work in Claude, Claude Code, ChatGPT/Codex, GitHub Copilot and other Agent Plugins clients, from one source of truth.",
   "author": {
     "name": "LBKE",

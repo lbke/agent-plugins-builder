@@ -14,7 +14,7 @@
     "chatgpt plugin",
     "marketplace"
   ],
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Design, build and publish multi-plugin marketplaces that work in Claude, Claude Code, ChatGPT/Codex, GitHub Copilot and other Agent Plugins clients, from one source of truth.",
   "displayName": "Agent Plugins Builder",
   "supportUrl": "https://github.com/lbke/agent-plugins-builder/issues",
