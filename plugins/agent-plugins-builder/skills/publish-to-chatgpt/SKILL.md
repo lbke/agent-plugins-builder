@@ -27,7 +27,7 @@ See [an annotated review block](references/openai-review-example.md).
 
 ## Demo video
 
-Record the plugin in the ChatGPT desktop app, playing every positive and negative test case, with tool calls expanded. One raw take is enough: no editing, titles or subtitles are required as far as we know (check the submission doc). Host it on any public static host, e.g. a Cloudflare R2 public bucket (keeps large files out of Git and out of the MCP server bundle). Domain does not need to be the company's. A semi-automated recording design is in [demo-video.md](references/demo-video.md).
+Record the plugin in the ChatGPT desktop app, playing every positive and negative test case, with tool calls expanded. One raw take is enough: no editing, titles or subtitles are required as far as we know (check the submission doc). Host it on any public static host, e.g. a Cloudflare Worker with static assets (25 MiB max per file, checked 2026-12) or, for larger files, a Cloudflare R2 public bucket. Either keeps large files out of Git and out of the MCP server bundle. Domain does not need to be the company's. A semi-automated recording design is in [demo-video.md](references/demo-video.md).
 
 ## Submit
 
