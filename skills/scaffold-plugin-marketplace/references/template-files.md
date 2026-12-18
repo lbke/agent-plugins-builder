@@ -5,7 +5,8 @@
 | `justfile` | Task runner recipes (`just --list`). Variables `scripts`, `schema` and `plugins` at the top. |
 | `scripts/sync_claude_plugin.py` | Generates `.claude-plugin/plugin.json`, `.claude-plugin/icon.png` and `.mcp.json` from `plugin.json` / `mcp.json`. `--check` exits 1 if anything is out of date. |
 | `scripts/update_marketplaces.py` | Rewrites the plugin lists of `.agents/plugins/marketplace.json` and `.claude-plugin/marketplace.json`; creates them with `--name`, `--display-name`, `--owner`, `--description`. |
-| `scripts/validate_agent_plugin_extensions.py` | Validates `extensions.com.openai.interface` against the schema (lengths, category, HTTPS URLs). |
+| `scripts/validate_agent_plugin_extensions.py` | Validates `extensions.com.openai.interface` and `review` against the schema (lengths, category, HTTPS URLs, at most 5 positive / 3 negative test cases) and checks that each `tools_triggered` appears in `mcp-servers/<plugin>/`. |
+| `scripts/eval_openai_tools.py` | `just eval-openai <plugin>`: replays the OpenAI review test cases against the real MCP server with OpenAI models through OpenRouter (`OPENROUTER_API_KEY`) and checks the expected tool is called (positive) or no tool is (negative). Exit 1 on any failed run. |
 | `scripts/validate_marketplace_names.py` | Checks that marketplace entries match their manifests' names. |
 | `scripts/skills_graph.py` | Checks skill mentions (unknown skills, cross-plugin references, missing backticks) and draws one PNG graph per plugin (Graphviz). Ignore list: `skills-graph-ignore.txt`. |
 | `scripts/package_plugin.py` | Builds `dist/<plugin>.zip`, or with `--claude` a ZIP restricted to Claude-accepted file types. Always excludes `evals/` and caches. |
@@ -18,4 +19,4 @@
 | `.dist-claude-tracked/README.md` | Explains the generated folder. |
 | `AGENTS.md`, `README.md` | Instructions for coding agents and users, with placeholders. |
 
-All scripts use only the Python standard library (Python 3.10+) and accept `--help`.
+All scripts use only the Python standard library (Python 3.10+) and accept `--help`. Only `eval_openai_tools.py` calls a paid API.
