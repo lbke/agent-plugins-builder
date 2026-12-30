@@ -7,7 +7,8 @@
 against schemas/agent-plugin-with-extensions.schema.json (OpenAI listing constraints:
 lengths, category enum, HTTPS URLs, at most 5 positive and 3 negative test cases...).
 Also checks that each `tools_triggered` is a tool name found in `mcp-servers/<plugin>/`
-(static check; `eval_openai_tools.py` checks the real behaviour).
+(static check; `eval_openai_tools.py` checks the real behaviour), that a plugin with a `review`
+block has what OpenAI requires at submission, and that a proprietary plugin is packaged consistently.
 
 Part of the agent-plugins-builder template (https://github.com/lbke/agent-plugins-builder).
 Self-contained: stdlib only.
@@ -79,6 +80,47 @@ def validate_test_cases(review: dict[str, Any], plugin_dir: Path) -> list[str]:
         elif sources and f'"{tool}"' not in sources and f"'{tool}'" not in sources:
             errors.append(f"$.review.test_cases.positive[{idx}].tools_triggered '{tool}' not found in {server_dir}")
     return errors
+
+
+def validate_submission(review: dict[str, Any], interface: dict[str, Any], plugin_dir: Path) -> tuple[list[str], list[str]]:
+    """A `review` block means the plugin targets the OpenAI directory: return (errors, warnings)."""
+    if not review:
+        return [], []
+    errors = [
+        f"$.interface.{key} is required by the OpenAI directory (the logo can be used for both)"
+        for key in ("logo", "composerIcon") if not interface.get(key)
+    ]
+    errors.extend(
+        f"$.interface.{key}: file not found: {interface[key]}"
+        for key in ("logo", "composerIcon", "logoDark", "composerIconDark")
+        if isinstance(interface.get(key), str) and not (plugin_dir / interface[key]).is_file())
+    warnings = []
+    cases = review.get("test_cases") or {}
+    for kind, expected in (("positive", 5), ("negative", 3)):
+        count = len(cases.get(kind) or [])
+        if count != expected:
+            warnings.append(f"{count} {kind} test case(s): the OpenAI directory requires exactly {expected}")
+    if not review.get("demo_recording_url"):
+        warnings.append("no demo_recording_url: the OpenAI directory requires a demo video")
+    return errors, warnings
+
+
+def validate_license(plugin_data: dict[str, Any], plugin_dir: Path) -> tuple[list[str], list[str]]:
+    """Proprietary plugins (see the `manage-private-plugins` skill): return (errors, warnings)."""
+    license_id = plugin_data.get("license")
+    if license_id == "UNLICENSED":
+        return ['$.license "UNLICENSED" is an npm convention, easily confused with the public-domain '
+                '"Unlicense": use "LicenseRef-Proprietary" and ship a LICENSE.md'], []
+    if not isinstance(license_id, str) or not license_id.startswith("LicenseRef-"):
+        return [], []
+    errors, warnings = [], []
+    # The Claude export keeps only listed file extensions: a LICENSE without extension would be dropped
+    if not any((plugin_dir / name).is_file() for name in ("LICENSE.md", "LICENSE.txt")):
+        errors.append(f"$.license is {license_id}: ship its terms in {plugin_dir.name}/LICENSE.md")
+    if plugin_data.get("repository"):
+        warnings.append("proprietary plugin with a `repository`: remove it if the repository is private "
+                        "(users and reviewers get a 404)")
+    return errors, warnings
 
 
 def validate_string_constraints(value: Any, schema: dict[str, Any], path: str) -> list[str]:
@@ -195,6 +237,11 @@ def main() -> int:
         if review_schema:
             errors.extend(validate_schema(review_data, review_schema, "$.review"))
         errors.extend(validate_test_cases(review_data, plugin_dir))
+        for new_errors, warnings in (validate_submission(review_data, interface_data, plugin_dir),
+                                     validate_license(plugin_data, plugin_dir)):
+            errors.extend(new_errors)
+            for warning in warnings:
+                print(f"Warning: {plugin_dir.name}: {warning}")
         if errors:
             failures.append(f"{plugin_dir.name}:")
             for item in errors:

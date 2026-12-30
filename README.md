@@ -18,6 +18,7 @@ It packages what LBKE learned while publishing its training plugins on the Claud
 | `publish-to-claude` | Publish to Claude Code and the Claude directory |
 | `publish-to-chatgpt` | Publish to ChatGPT/Codex and the OpenAI directory |
 | `publish-to-other-clients` | Copilot, VS Code, Cursor, Goose, Mistral Vibe, skills.sh |
+| `manage-private-plugins` | License, list and distribute proprietary plugins or private repositories |
 | `release-plugin-versions` | Bump versions, tag, build ZIP archives |
 | `audit-plugin-security` | Audit skills with SkillSpector and a manual checklist |
 

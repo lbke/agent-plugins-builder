@@ -20,7 +20,7 @@ Information gathered while publishing plugins up to 2026-12. Re-check official d
 
 | Concept | Agent Plugins / OpenAI (`extensions.com.openai.interface`) | Claude (`.claude-plugin/plugin.json`) |
 |---|---|---|
-| Logo | `logo` (any path) | `icon`, must be `.claude-plugin/icon.png` or `.jpg` |
+| Logo | `logo` and `composerIcon` (any path, both required by the OpenAI directory) | `icon`, must be `.claude-plugin/icon.png` or `.jpg` |
 | URLs | `supportURL`, `privacyPolicyURL`, `termsOfServiceURL`, `websiteURL` | `supportUrl`, `privacyPolicyUrl`, `termsOfServiceUrl`, `homepage`, `documentationUrl` |
 | Display name | `displayName` (max 30 chars) | `displayName` |
 | MCP transport | `streamable-http` | `http` |

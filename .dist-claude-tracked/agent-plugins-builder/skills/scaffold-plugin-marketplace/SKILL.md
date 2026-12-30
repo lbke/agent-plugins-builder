@@ -14,6 +14,7 @@ Ask for, or infer from context, before creating anything:
 - GitHub `<owner>/<repo>` where it will be pushed;
 - language of the published content and audience;
 - targeted platforms (Claude, Claude Code, ChatGPT/Codex, Copilot...) and whether an MCP server is planned (required to publish in the OpenAI directory);
+- license and repository visibility (open source or not: see `manage-private-plugins`);
 - name of the first plugin.
 
 ## 2. Get the template

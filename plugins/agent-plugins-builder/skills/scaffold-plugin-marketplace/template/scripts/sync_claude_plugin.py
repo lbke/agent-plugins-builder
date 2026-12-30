@@ -67,6 +67,11 @@ CLAUDE_MANIFEST_KEYS = {
 }
 
 
+# Optional fields derived from plugin.json: when removed there (e.g. "repository" of a plugin
+# that becomes private), they must disappear from the Claude manifest too.
+REMOVABLE_KEYS = ("repository", "license", "keywords")
+
+
 def load_json(path: Path) -> dict[str, Any]:
     if not path.exists():
         raise FileNotFoundError(f"Missing JSON file: {path}")
@@ -292,6 +297,10 @@ def main() -> int:
 
         merged, changes = merge_values(claude_data, expected_updates)
         extra_fields = detect_extra_fields(claude_data)
+        removed_keys = [key for key in REMOVABLE_KEYS if key in claude_data and key not in expected_updates]
+        for key in removed_keys:
+            del merged[key]
+            changes.append(f"{key} (removed)")
 
         if args.check:
             mismatches = []
@@ -300,6 +309,8 @@ def main() -> int:
                 if current_value != expected_value:
                     mismatches.append(
                         f"{key}: expected {expected_value!r}, found {current_value!r}")
+
+            mismatches.extend(f"{key}: no longer in plugin.json" for key in removed_keys)
 
             if extra_fields:
                 mismatches.extend(

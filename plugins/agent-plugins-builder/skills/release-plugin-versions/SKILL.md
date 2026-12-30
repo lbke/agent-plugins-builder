@@ -17,6 +17,8 @@ All plugins of the repository share **one version** (semantic versioning), bumpe
 4. Claude directory: `just publish-claude-branch`, then submit the updated `claude/<plugin>` branch (see `publish-to-claude`).
 5. OpenAI directory: upload the new version and redo the demo video if test cases or tools changed (see `publish-to-chatgpt`).
 
+If the repository is private, so are its release assets: see `manage-private-plugins` to give users a ZIP.
+
 Build the archives locally with `just zip` (output in `dist/`, ignored by Git).
 
 ## What the archives contain

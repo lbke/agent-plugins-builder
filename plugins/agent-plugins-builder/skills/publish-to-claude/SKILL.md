@@ -43,6 +43,8 @@ The directory is fed from a **folder on a Git branch**, not from a ZIP, and it s
 
 Do this after every version bump, otherwise the directory publishes a stale version. Never commit on `claude/*` branches (protect them on GitHub): the split is deterministic, so every publication is a fast-forward push. Never edit `.dist-claude-tracked/` by hand.
 
+The repository can stay private during validation and review, but **must be public before the listing goes live**, and the plugin needs a license (checked 2026-12). For a private source repository, publish the branch to a separate public repository: see `manage-private-plugins`.
+
 Skills whose helper scripts are stripped must remain usable without them.
 
 Add a `README.md` in each plugin folder (`plugins/<plugin>/README.md`): on a `claude/<plugin>` branch the plugin folder is the repository root, and the directory reads the README from there. `claude plugin validate plugins/<plugin>` tells which README it picked.

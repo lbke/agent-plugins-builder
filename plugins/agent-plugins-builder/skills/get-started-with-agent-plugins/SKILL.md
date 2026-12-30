@@ -32,6 +32,7 @@ See [the platform matrix](references/platform-matrix.md) for what each client re
 | Publish to the Claude directory or Claude Code | `publish-to-claude` |
 | Publish to ChatGPT / OpenAI | `publish-to-chatgpt` |
 | Install or publish for Copilot, VS Code, Cursor, Goose, Mistral Vibe, skills.sh | `publish-to-other-clients` |
+| Handle a proprietary plugin or a private repository (license, listing, distribution) | `manage-private-plugins` |
 | Release a new version, build ZIP archives | `release-plugin-versions` |
 | Audit the security of skills before shipping or installing them | `audit-plugin-security` |
 

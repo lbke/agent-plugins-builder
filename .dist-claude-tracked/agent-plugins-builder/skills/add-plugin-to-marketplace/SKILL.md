@@ -21,6 +21,8 @@ Start from [the annotated example](references/plugin-json-example.md). Rules:
 - `version` is the same for every plugin of the repository (see `release-plugin-versions`).
 - `extensions.com.openai.interface` holds the listing fields used by every platform: `displayName` and `shortDescription` (max 30 characters each), `longDescription`, `developerName`, `category` (enum in `schemas/agent-plugin-with-extensions.schema.json`), HTTPS `websiteURL`, `supportURL`, `privacyPolicyURL`, `termsOfServiceURL`, up to a few `defaultPrompt`, `logo`, `brandColor`.
 - `logo`: a square PNG (512×512 recommended) in `assets/`. The sync copies it to `.claude-plugin/icon.png`, where the Claude directory expects it. No SVG for Claude.
+- `composerIcon`: required by the OpenAI directory in addition to `logo`; the same file works.
+- `license`: an SPDX identifier (`MIT`...). Not open source, or private repository: see `manage-private-plugins` before filling `license` and `repository`.
 - `onboardingSkill`: the entry-point skill of the plugin.
 - `review` and `publication` blocks are only needed to submit to OpenAI (see `publish-to-chatgpt`).
 
@@ -28,7 +30,7 @@ Start from [the annotated example](references/plugin-json-example.md). Rules:
 
 Only if the plugin calls an MCP server (see `connect-mcp-server`). Write the Agent Plugins format (`"type": "streamable-http"`, OpenAI `extensions` allowed); the sync derives Claude's `.mcp.json` (`"type": "http"`, extensions removed).
 
-With an MCP server, write the OpenAI review test cases now, with the tools, not at submission time: they are the contract the ChatGPT review and demo video will check. In `extensions.com.openai.review.test_cases`, 5 positive cases (each `tools_triggered` = the tool a model picks on its own) and up to 3 negative cases outside the domain (see `publish-to-chatgpt`). Then set up `just eval-openai <plugin-name>` (see `setup-plugin-evals`).
+With an MCP server, write the OpenAI review test cases now, with the tools, not at submission time: they are the contract the ChatGPT review and demo video will check. In `extensions.com.openai.review.test_cases`, exactly 5 positive cases (each `tools_triggered` = the tool a model picks on its own) and exactly 3 negative cases outside the domain (see `publish-to-chatgpt`). Then set up `just eval-openai <plugin-name>` (see `setup-plugin-evals`).
 
 ## 4. README
 

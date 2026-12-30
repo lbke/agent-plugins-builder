@@ -20,6 +20,18 @@ ChatGPT desktop does not exist on Linux: record on Windows (or macOS, adapting t
 
 Before recording, run `just eval-openai <plugin>`: it replays the same cases with OpenAI models and catches most failures for a few cents. Watch the full video before uploading; redo the take if a positive case did not call its tool or a negative case did.
 
+## Check a recorded video against the current test cases
+
+A video goes stale silently when prompts are reworded. An agent that cannot play video can still check it from still frames: download the file from `demo_recording_url`, then build contact sheets with one frame every 4 seconds:
+
+```sh
+ffmpeg -i demo.mp4 -vf "fps=1/4,scale=960:-1,tile=3x4" -fps_mode passthrough sheet%02d.png
+```
+
+Read each sheet and compare the prompts on screen, word for word, with `review.test_cases`: all 5 positive and 3 negative cases, and the expected tool in the expanded calls. ChatGPT may display a paraphrase instead of the exact tool name.
+
+Sampling can miss a short moment: before stating that a case is missing, extract more frames around the gap (`-ss <start> -t <duration>`, `fps=1`), or ask the user to confirm.
+
 ## References
 
 - OpenAI submission: https://developers.openai.com/plugins/deploy/submission

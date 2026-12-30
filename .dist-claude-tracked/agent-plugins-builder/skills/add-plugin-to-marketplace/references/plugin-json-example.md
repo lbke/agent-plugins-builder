@@ -25,6 +25,7 @@
         "termsOfServiceURL": "https://www.acme.example/terms",
         "defaultPrompt": ["Help me prepare the first day of a new hire."],
         "logo": "./assets/acme_512.png",
+        "composerIcon": "./assets/acme_512.png",
         "brandColor": "#222d8f",
         "brandColorDark": "#ffffff"
       },

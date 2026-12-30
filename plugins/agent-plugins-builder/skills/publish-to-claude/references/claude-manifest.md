@@ -14,6 +14,8 @@
 
 `.mcp.json` is derived from `mcp.json`: only `mcpServers` is kept, `$schema` and vendor `extensions` are dropped, transport `streamable-http` becomes `http`.
 
+`repository`, `license` and `keywords` are removed from the Claude manifest when they are removed from `plugin.json`.
+
 Other fields added by hand to the Claude manifest (e.g. `documentationUrl`) are kept.
 
 References:

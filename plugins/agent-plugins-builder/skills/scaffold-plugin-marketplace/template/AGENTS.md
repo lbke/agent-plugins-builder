@@ -41,7 +41,9 @@ For platform-specific knowledge (publishing to Claude or ChatGPT, MCP servers, e
 - **Claude directory listing**: the "Data" sections (root README, `plugins/<plugin>/README.md`, submission form, privacy policy) must name every remote server in `mcp.json`. A "local-only" or "no data sent" claim next to an MCP server is rejected (`DP_TAG_BOUNCE`). Re-check them whenever `mcp.json` changes.
 - **Claude Code** reads `.claude-plugin/plugin.json`, `.mcp.json` and `.claude-plugin/marketplace.json`, which points to `plugins/` (full plugin, scripts included).
 - **OpenAI**: plugin names use only letters, digits, `_` and `-` (no dots). The OpenAI directory refuses skills-only plugins: an MCP server is required.
-- **OpenAI review test cases** (`extensions.com.openai.review.test_cases` in `plugin.json`): at most 5 positive and 3 negative cases. Each positive `tools_triggered` must be the tool a model picks *spontaneously* for that prompt; negative prompts are outside the plugin's domain. After changing test cases or MCP tool descriptions, run `just eval-openai <plugin>` until every run passes, before recording the demo video.
+- **OpenAI review test cases** (`extensions.com.openai.review.test_cases` in `plugin.json`): exactly 5 positive and 3 negative cases. Each positive `tools_triggered` must be the tool a model picks *spontaneously* for that prompt; negative prompts are outside the plugin's domain. After changing test cases or MCP tool descriptions, run `just eval-openai <plugin>` until every run passes, before recording the demo video.
+- **OpenAI icons**: `logo` and `composerIcon` are both required (same file accepted).
+- **Proprietary plugin or private repository**: `license` is `LicenseRef-Proprietary` with a `plugins/<plugin>/LICENSE.md`, no `repository` in `plugin.json`, only public URLs in the listing. The Claude directory lists plugins from public repositories only.
 - **GitHub Copilot** reuses `.claude-plugin/marketplace.json`.
 - Warnings `UNKNOWN_KEY` on Claude listing fields (`icon`, `...Url`) need no action.
 

@@ -3,7 +3,7 @@
 ```json
 "extensions": {
   "com.openai": {
-    "interface": { "displayName": "...", "category": "...", "logo": "..." },
+    "interface": { "displayName": "...", "category": "...", "logo": "...", "composerIcon": "..." },
     "onboardingSkill": "./skills/start-here/SKILL.md",
     "publication": {
       "countries": ["FR", "BE", "CH"],
@@ -29,6 +29,8 @@
   }
 }
 ```
+
+The example is shortened: a submission needs **exactly 5 positive and 3 negative** cases.
 
 - Fill `interface` as described in `add-plugin-to-marketplace`.
 - `tools_triggered` must be an exact tool name of the MCP server.
